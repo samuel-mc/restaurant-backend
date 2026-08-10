@@ -6,6 +6,7 @@ import com.platolisto.restaurant_backend.dto.SubmitFeedbackResponse;
 import com.platolisto.restaurant_backend.multitenancy.TenantContext;
 import com.platolisto.restaurant_backend.security.ClientIpResolver;
 import com.platolisto.restaurant_backend.security.OrderCreationRateLimitService;
+import com.platolisto.restaurant_backend.security.PublicEndpointRateLimitService;
 import com.platolisto.restaurant_backend.service.OrderFeedbackService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,11 +32,24 @@ public class PublicOrderFeedbackController {
 
     private final OrderFeedbackService orderFeedbackService;
     private final OrderCreationRateLimitService orderCreationRateLimitService;
+    private final PublicEndpointRateLimitService publicEndpointRateLimitService;
     private final ClientIpResolver clientIpResolver;
 
     @GetMapping
-    public ResponseEntity<FeedbackStatusResponse> status(@PathVariable UUID uuid) {
-        return ResponseEntity.ok(orderFeedbackService.status(uuid));
+    public ResponseEntity<FeedbackStatusResponse> status(
+            @PathVariable UUID uuid,
+            HttpServletRequest httpRequest
+    ) {
+        Long tenantId = TenantContext.getCurrentTenant();
+        String ipKey = "feedback-status:ip:" + clientIpResolver.resolve(httpRequest);
+        String tenantKey = tenantId != null ? "feedback-status:tenant:" + tenantId : null;
+        String uuidKey = "feedback-status:uuid:" + uuid;
+        publicEndpointRateLimitService.assertAllowed(ipKey, tenantKey, uuidKey);
+        try {
+            return ResponseEntity.ok(orderFeedbackService.status(uuid));
+        } finally {
+            publicEndpointRateLimitService.record(ipKey, tenantKey, uuidKey);
+        }
     }
 
     @PostMapping

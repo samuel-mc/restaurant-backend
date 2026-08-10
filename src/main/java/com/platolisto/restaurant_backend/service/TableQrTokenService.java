@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -66,6 +67,18 @@ public class TableQrTokenService {
         long expiresAt = now.getEpochSecond() + ttlSeconds;
         String token = signAt(restaurant, tableNumber, expiresAt);
         return new SignedTableToken(token, Instant.ofEpochSecond(expiresAt));
+    }
+
+    @Transactional
+    public SignedTableToken signOrderTracking(Restaurant restaurant, UUID orderUuid) {
+        if (orderUuid == null) {
+            throw new IllegalArgumentException("El UUID del pedido es requerido.");
+        }
+        Instant now = Instant.now();
+        long expiresAt = now.getEpochSecond() + ttlSeconds;
+        String secret = ensureSecret(restaurant);
+        String mac = hmacHex(secret, orderTrackingPayload(restaurant, orderUuid, expiresAt));
+        return new SignedTableToken(expiresAt + "." + mac, Instant.ofEpochSecond(expiresAt));
     }
 
     @Transactional
@@ -139,6 +152,41 @@ public class TableQrTokenService {
         );
     }
 
+    public boolean verifyOrderTracking(Restaurant restaurant, UUID orderUuid, String trackingToken) {
+        if (trackingToken == null || trackingToken.isBlank() || orderUuid == null) {
+            return false;
+        }
+        if (restaurant == null
+                || restaurant.getId() == null
+                || restaurant.getTableQrSecret() == null
+                || restaurant.getTableQrSecret().isBlank()) {
+            return false;
+        }
+        String raw = trackingToken.trim();
+        int dot = raw.indexOf('.');
+        if (dot <= 0 || dot >= raw.length() - 1) {
+            return false;
+        }
+        long expiresAt;
+        try {
+            expiresAt = Long.parseLong(raw.substring(0, dot));
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        if (expiresAt <= Instant.now().getEpochSecond()) {
+            return false;
+        }
+        String macPart = raw.substring(dot + 1).toLowerCase(Locale.ROOT);
+        String expected = hmacHex(
+                restaurant.getTableQrSecret().trim(),
+                orderTrackingPayload(restaurant, orderUuid, expiresAt)
+        );
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                macPart.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
     public void requireValid(Restaurant restaurant, String tableNumber, String tableToken) {
         if (!verify(restaurant, tableNumber, tableToken)) {
             throw new IllegalArgumentException(
@@ -170,6 +218,14 @@ public class TableQrTokenService {
 
     private static String payloadV2(String normalizedTable, long expiresAtEpochSeconds) {
         return "v2|" + normalizedTable + "|" + expiresAtEpochSeconds;
+    }
+
+    private static String orderTrackingPayload(Restaurant restaurant, UUID orderUuid, long expiresAtEpochSeconds) {
+        Long restaurantId = restaurant != null ? restaurant.getId() : null;
+        if (restaurantId == null) {
+            throw new IllegalArgumentException("El restaurante del pedido es requerido.");
+        }
+        return "order-tracking-v1|" + restaurantId + "|" + orderUuid + "|" + expiresAtEpochSeconds;
     }
 
     private static String hmacHex(String secretBase64, String payload) {

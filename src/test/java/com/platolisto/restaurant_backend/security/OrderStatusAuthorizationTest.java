@@ -84,11 +84,11 @@ class OrderStatusAuthorizationTest {
     }
 
     @Test
-    void meseroAndCocinaCanCloseOrder() {
+    void meseroCanCloseOrderButCocinaCannot() {
         setRole("ROLE_MESERO");
         assertDoesNotThrow(OrderStatusAuthorization::assertCanCloseOrder);
         setRole("ROLE_COCINA");
-        assertDoesNotThrow(OrderStatusAuthorization::assertCanCloseOrder);
+        assertThrows(AccessDeniedException.class, OrderStatusAuthorization::assertCanCloseOrder);
     }
 
     private static void setRole(String role) {

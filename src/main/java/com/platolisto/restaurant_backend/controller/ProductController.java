@@ -3,24 +3,31 @@ package com.platolisto.restaurant_backend.controller;
 import com.platolisto.restaurant_backend.dto.ProductRequest;
 import com.platolisto.restaurant_backend.dto.ProductResponse;
 import com.platolisto.restaurant_backend.service.ProductService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/admin/products")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 public class ProductController {
 
     private final ProductService productService;
+    private final Validator validator;
 
     /** Alta JSON (sin archivo). */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -49,6 +56,7 @@ public class ProductController {
                 .price(price)
                 .categoryId(categoryId)
                 .build();
+        validateProductRequest(request);
         ProductResponse response = productService.createProduct(request, image);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -89,6 +97,7 @@ public class ProductController {
                 .price(price)
                 .categoryId(categoryId)
                 .build();
+        validateProductRequest(request);
         ProductResponse response = productService.updateProduct(uuid, request, image);
         return ResponseEntity.ok(response);
     }
@@ -103,5 +112,12 @@ public class ProductController {
     public ResponseEntity<ProductResponse> toggleAvailability(@PathVariable UUID uuid) {
         ProductResponse response = productService.toggleAvailability(uuid);
         return ResponseEntity.ok(response);
+    }
+
+    private void validateProductRequest(ProductRequest request) {
+        Set<ConstraintViolation<ProductRequest>> violations = validator.validate(request);
+        if (!violations.isEmpty()) {
+            throw new ConstraintViolationException(violations);
+        }
     }
 }

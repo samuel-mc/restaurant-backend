@@ -10,6 +10,7 @@ import com.platolisto.restaurant_backend.service.TableQrTokenService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/v1/admin/table-qr")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 public class AdminTableQrController {
 
     private static final int MAX_TABLES = 48;

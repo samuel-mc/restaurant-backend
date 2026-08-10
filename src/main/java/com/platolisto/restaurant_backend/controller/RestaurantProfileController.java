@@ -3,19 +3,27 @@ package com.platolisto.restaurant_backend.controller;
 import com.platolisto.restaurant_backend.dto.RestaurantProfileRequest;
 import com.platolisto.restaurant_backend.dto.RestaurantProfileResponse;
 import com.platolisto.restaurant_backend.service.RestaurantProfileService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/admin/restaurants/profile")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 public class RestaurantProfileController {
 
     private final RestaurantProfileService restaurantProfileService;
+    private final Validator validator;
 
     @GetMapping
     public ResponseEntity<RestaurantProfileResponse> getProfile() {
@@ -71,8 +79,16 @@ public class RestaurantProfileController {
                 .websitePublished(websitePublished)
                 .build();
 
+        validateProfileRequest(request);
         return ResponseEntity.ok(
                 restaurantProfileService.updateProfile(request, logo, banner, favicon)
         );
+    }
+
+    private void validateProfileRequest(RestaurantProfileRequest request) {
+        Set<ConstraintViolation<RestaurantProfileRequest>> violations = validator.validate(request);
+        if (!violations.isEmpty()) {
+            throw new ConstraintViolationException(violations);
+        }
     }
 }

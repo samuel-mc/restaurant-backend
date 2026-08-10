@@ -131,10 +131,10 @@ public class OrderService {
 
         Order openOrder = findOpenOrderForAddition(request, restaurantId);
         if (openOrder != null) {
-            return stripPublicPii(appendRound(openOrder, request, restaurantId, restaurant));
+            return publicResponseFrom(appendRound(openOrder, request, restaurantId, restaurant), restaurant);
         }
 
-        return stripPublicPii(createFreshOrder(request, restaurantId, restaurant, null));
+        return publicResponseFrom(createFreshOrder(request, restaurantId, restaurant, null), restaurant);
     }
 
     /**
@@ -820,6 +820,11 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse getOrderByUuid(UUID uuid) {
+        return getOrderByUuid(uuid, null);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderByUuid(UUID uuid, String trackingToken) {
         Long restaurantId = TenantContext.getCurrentTenant();
         if (restaurantId == null) {
             throw new IllegalStateException("No se pudo identificar el restaurante en el contexto actual.");
@@ -830,6 +835,14 @@ public class OrderService {
 
         if (!order.getRestaurant().getId().equals(restaurantId)) {
             throw new IllegalArgumentException("No se encontró el pedido con UUID: " + uuid);
+        }
+
+        if (trackingToken != null && !trackingToken.isBlank()) {
+            if (!tableQrTokenService.verifyOrderTracking(order.getRestaurant(), uuid, trackingToken)) {
+                throw new IllegalArgumentException("Token de seguimiento inválido o caducado.");
+            }
+        } else {
+            log.warn("Consulta pública legacy de pedido sin trackingToken: uuid={}, tenant={}", uuid, restaurantId);
         }
 
         return mapToPublicResponse(order);
@@ -982,7 +995,7 @@ public class OrderService {
             messagingTemplate.convertAndSend(kitchenBySlug, response);
         }
 
-        OrderResponse publicView = stripPublicPii(response);
+        OrderResponse publicView = publicResponseFrom(response, restaurant);
         String trackingTopic = "/topic/order/" + publicView.getUuid();
         messagingTemplate.convertAndSend(trackingTopic, publicView);
     }
@@ -1021,6 +1034,7 @@ public class OrderService {
         return OrderResponse.builder()
                 .id(order.getId())
                 .uuid(order.getUuid())
+                .trackingToken(null)
                 .customerName(order.getCustomerName())
                 .customerPhone(order.getCustomerPhone())
                 .orderType(order.getOrderType())
@@ -1040,7 +1054,15 @@ public class OrderService {
 
     /** Vista pública: sin PII ni notas de ítems (copia; no muta la vista admin/cocina). */
     private OrderResponse mapToPublicResponse(Order order) {
-        return stripPublicPii(mapToResponse(order));
+        return publicResponseFrom(mapToResponse(order), order.getRestaurant());
+    }
+
+    private OrderResponse publicResponseFrom(OrderResponse response, Restaurant restaurant) {
+        OrderResponse publicView = stripPublicPii(response);
+        if (publicView != null && publicView.getUuid() != null && restaurant != null) {
+            publicView.setTrackingToken(tableQrTokenService.signOrderTracking(restaurant, publicView.getUuid()).token());
+        }
+        return publicView;
     }
 
     private static OrderResponse stripPublicPii(OrderResponse response) {
@@ -1067,6 +1089,7 @@ public class OrderService {
         return OrderResponse.builder()
                 .id(response.getId())
                 .uuid(response.getUuid())
+                .trackingToken(response.getTrackingToken())
                 .customerName(null)
                 .customerPhone(null)
                 .orderType(response.getOrderType())

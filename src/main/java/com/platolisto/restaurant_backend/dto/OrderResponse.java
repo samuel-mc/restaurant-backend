@@ -19,6 +19,8 @@ public class OrderResponse {
     /** ID interno para display en caja (#101). */
     private Long id;
     private UUID uuid;
+    /** Token público opcional para endurecer el tracking por UUID sin romper compatibilidad legacy. */
+    private String trackingToken;
     private String customerName;
     private String customerPhone;
     private OrderType orderType;

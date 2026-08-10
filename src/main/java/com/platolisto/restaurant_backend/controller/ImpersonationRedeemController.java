@@ -7,6 +7,9 @@ import com.platolisto.restaurant_backend.multitenancy.TenantContext;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import com.platolisto.restaurant_backend.security.ImpersonationHandoffService;
 import com.platolisto.restaurant_backend.security.JwtService;
+import com.platolisto.restaurant_backend.security.ClientIpResolver;
+import com.platolisto.restaurant_backend.security.PublicEndpointRateLimitService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,16 +30,32 @@ public class ImpersonationRedeemController {
     private final ImpersonationHandoffService impersonationHandoffService;
     private final JwtService jwtService;
     private final RestaurantRepository restaurantRepository;
+    private final PublicEndpointRateLimitService publicEndpointRateLimitService;
+    private final ClientIpResolver clientIpResolver;
 
     @PostMapping("/redeem")
     public ResponseEntity<ImpersonationRedeemResponse> redeem(
-            @Valid @RequestBody ImpersonationRedeemRequest request
+            @Valid @RequestBody ImpersonationRedeemRequest request,
+            HttpServletRequest httpRequest
     ) {
         Long tenantId = TenantContext.getCurrentTenant();
         if (tenantId == null) {
             throw new IllegalArgumentException("Falta el identificador del restaurante (X-Tenant).");
         }
+        String ipKey = "impersonation-redeem:ip:" + clientIpResolver.resolve(httpRequest);
+        String tenantKey = "impersonation-redeem:tenant:" + tenantId;
+        publicEndpointRateLimitService.assertAllowed(ipKey, tenantKey);
+        try {
+            return redeemInternal(request, tenantId);
+        } finally {
+            publicEndpointRateLimitService.record(ipKey, tenantKey);
+        }
+    }
 
+    private ResponseEntity<ImpersonationRedeemResponse> redeemInternal(
+            ImpersonationRedeemRequest request,
+            Long tenantId
+    ) {
         Restaurant restaurant = restaurantRepository.findById(tenantId)
                 .orElseThrow(() -> new IllegalArgumentException("Restaurante no encontrado."));
 

@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -69,16 +70,19 @@ public class SuperAdminController {
      * No es facturación cerrada; ver metadatos {@code estimatedMrr*} en la respuesta.
      */
     @GetMapping("/metrics")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<SuperAdminMetricsResponse> metrics() {
         return ResponseEntity.ok(superAdminService.metrics());
     }
 
     @GetMapping("/tenants")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<List<SuperAdminTenantResponse>> listTenants() {
         return ResponseEntity.ok(superAdminService.listTenants());
     }
 
     @PatchMapping("/tenants/{id}/status")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<SuperAdminTenantResponse> updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody SuperAdminTenantStatusRequest request
@@ -89,6 +93,7 @@ public class SuperAdminController {
     }
 
     @PatchMapping("/tenants/{id}/subscription")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<SuperAdminTenantResponse> updateSubscription(
             @PathVariable Long id,
             @Valid @RequestBody SuperAdminTenantSubscriptionRequest request,
@@ -99,6 +104,7 @@ public class SuperAdminController {
     }
 
     @PostMapping("/tenants/{id}/impersonate")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<ImpersonateResponse> impersonate(
             @PathVariable Long id,
             Authentication authentication

@@ -76,6 +76,7 @@ public class AdminOrderController {
 
     /** Cierra y cobra la cuenta (libera la mesa). Requiere método de pago. */
     @PatchMapping("/{uuid}/close")
+    @PreAuthorize("hasAnyRole('MESERO', 'ADMIN', 'OWNER')")
     public ResponseEntity<OrderResponse> closeOrder(
             @PathVariable UUID uuid,
             @Valid @RequestBody CloseOrderRequest request

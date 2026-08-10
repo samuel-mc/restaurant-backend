@@ -4,6 +4,7 @@ import com.platolisto.restaurant_backend.dto.WsTicketResponse;
 import com.platolisto.restaurant_backend.service.WsTicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('MESERO', 'COCINA', 'ADMIN', 'OWNER')")
 public class AdminWsTicketController {
 
     private final WsTicketService wsTicketService;

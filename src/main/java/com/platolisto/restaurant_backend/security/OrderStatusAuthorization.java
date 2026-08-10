@@ -96,8 +96,8 @@ public final class OrderStatusAuthorization {
     public static void assertCanCloseOrder() {
         String role = requirePanelRole();
         switch (role) {
-            case "OWNER", "ADMIN", "MESERO", "CASHIER", "COCINA", "KITCHEN" -> {
-                // Cobro: mesero, cocina (KDS) y admin.
+            case "OWNER", "ADMIN", "MESERO", "CASHIER" -> {
+                // Cobro: mesero/caja y administración. Cocina no cobra cuentas.
             }
             default -> throw new AccessDeniedException(
                     "No tienes permiso para cerrar / cobrar esta cuenta."
