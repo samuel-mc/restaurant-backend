@@ -70,6 +70,7 @@ public class CloudflareR2StorageService implements ObjectStorageService {
                     "Formato de imagen no soportado. Usa JPG, PNG, WEBP o GIF."
             );
         }
+        ImageMagicBytes.assertWithinLimits(bytes, bytes.length);
 
         String objectKey = "tenants/%s/%s/%s-%s".formatted(
                 slug,

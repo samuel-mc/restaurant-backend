@@ -17,6 +17,7 @@ import com.platolisto.restaurant_backend.multitenancy.TenantContext;
 import com.platolisto.restaurant_backend.repository.OrderFeedbackRepository;
 import com.platolisto.restaurant_backend.repository.OrderRepository;
 import com.platolisto.restaurant_backend.util.SafeHttpUrl;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -69,8 +70,8 @@ public class OrderFeedbackService {
         }
 
         int stars = request.getStars();
-        String comment = blankToNull(request.getComment());
-        String contact = blankToNull(request.getContact());
+        String comment = blankToNull(Sanitize.plainText(request.getComment()));
+        String contact = blankToNull(Sanitize.plainText(request.getContact()));
         String reason = normalizeReason(request.getReason());
 
         if (stars <= 3) {

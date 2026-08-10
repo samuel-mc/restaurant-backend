@@ -9,7 +9,6 @@ import com.platolisto.restaurant_backend.repository.CategoryRepository;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,11 +47,13 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> getCategories() {
-        // Obtenemos todas las categorías ordenadas por display_order ascendentemente.
-        // Debido al aspect AOP, ya vienen filtradas por restaurant_id.
-        // Debido a @SQLRestriction, ya vienen filtradas deleted = false.
-        List<Category> categories = categoryRepository.findAll(Sort.by(Sort.Order.asc("displayOrder")));
-        
+        Long restaurantId = TenantContext.getCurrentTenant();
+        if (restaurantId == null) {
+            throw new IllegalStateException("No se pudo identificar el restaurante en el contexto actual.");
+        }
+        // Query scoped por tenant (independiente del filtro AOP) y respeta @SQLRestriction deleted = false.
+        List<Category> categories = categoryRepository.findAllByRestaurant_IdOrderByDisplayOrderAsc(restaurantId);
+
         return categories.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

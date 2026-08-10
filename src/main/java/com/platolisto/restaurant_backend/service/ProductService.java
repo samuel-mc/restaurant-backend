@@ -14,6 +14,7 @@ import com.platolisto.restaurant_backend.repository.ProductRepository;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import com.platolisto.restaurant_backend.storage.ObjectStorageService;
 import com.platolisto.restaurant_backend.util.SafeHttpUrl;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -70,8 +71,8 @@ public class ProductService {
         Product product = Product.builder()
                 .restaurant(restaurant)
                 .category(category)
-                .name(request.getName())
-                .description(request.getDescription())
+                .name(Sanitize.plainText(request.getName()))
+                .description(Sanitize.plainText(request.getDescription()))
                 .price(request.getPrice())
                 .imageUrl(imageUrl)
                 .isAvailable(true)
@@ -85,7 +86,8 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> getProducts() {
-        List<Product> products = productRepository.findAll();
+        Long restaurantId = requireRestaurantId();
+        List<Product> products = productRepository.findAllByRestaurant_Id(restaurantId);
         return products.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -115,8 +117,8 @@ public class ProductService {
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("La categoría asociada no existe."));
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
+        product.setName(Sanitize.plainText(request.getName()));
+        product.setDescription(Sanitize.plainText(request.getDescription()));
         product.setPrice(request.getPrice());
         product.setCategory(category);
 

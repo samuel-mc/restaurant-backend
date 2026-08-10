@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -23,6 +24,7 @@ public class OrderRequest {
     private String customerName;
 
     @Size(max = 20, message = "El teléfono no puede superar los 20 caracteres")
+    @Pattern(regexp = "^[+0-9()\\-\\s]{6,20}$", message = "El teléfono no es válido")
     private String customerPhone;
 
     @NotNull(message = "El tipo de pedido es requerido")
@@ -38,6 +40,7 @@ public class OrderRequest {
     @Size(max = 80, message = "Token de mesa inválido")
     private String tableToken;
 
+    @Size(max = 500, message = "La dirección de entrega no puede superar 500 caracteres")
     private String deliveryAddress;
 
     /**
@@ -48,6 +51,7 @@ public class OrderRequest {
     private UUID activeOrderUuid;
 
     @NotEmpty(message = "El pedido debe contener al menos un producto")
+    @Size(max = 50, message = "El pedido no puede superar 50 líneas")
     @Valid
     private List<OrderDetailRequest> details;
 }

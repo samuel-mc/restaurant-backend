@@ -3,6 +3,7 @@ package com.platolisto.restaurant_backend.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -26,6 +27,7 @@ public class SubmitFeedbackRequest {
     private String contact;
 
     /** Motivo opcional: FOOD | SERVICE | WAIT | OTHER */
+    @Pattern(regexp = "^(FOOD|SERVICE|WAIT|OTHER)$", message = "Motivo inválido.")
     @Size(max = 40, message = "Motivo inválido.")
     private String reason;
 }

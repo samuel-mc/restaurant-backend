@@ -2,6 +2,7 @@ package com.platolisto.restaurant_backend.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 @Getter
@@ -16,5 +17,6 @@ public class LoginRequest {
     private String email;
 
     @NotBlank(message = "La contraseña es requerida")
+    @Size(max = 72, message = "La contraseña no puede superar 72 caracteres")
     private String password;
 }

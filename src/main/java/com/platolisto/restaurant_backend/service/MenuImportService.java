@@ -16,6 +16,7 @@ import com.platolisto.restaurant_backend.repository.ProductRepository;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import com.platolisto.restaurant_backend.util.CategoryNameNormalizer;
 import com.platolisto.restaurant_backend.util.SafeHttpUrl;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
@@ -59,6 +60,12 @@ public class MenuImportService {
     private static final int MAX_CATEGORY_LEN = 50;
     private static final int MAX_NAME_LEN = 100;
     private static final int MAX_IMAGE_URL_LEN = 512;
+
+    /** Tope de tamaño del archivo importado (2 MB). */
+    private static final long MAX_IMPORT_BYTES = 2L * 1024 * 1024;
+
+    /** Tope de filas de datos procesadas por importación. */
+    private static final int MAX_IMPORT_ROWS = 500;
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
@@ -130,6 +137,11 @@ public class MenuImportService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Debes seleccionar un archivo Excel (.xlsx) o CSV.");
         }
+        if (file.getSize() > MAX_IMPORT_BYTES) {
+            throw new IllegalArgumentException(
+                    "El archivo no puede superar " + (MAX_IMPORT_BYTES / (1024 * 1024)) + " MB."
+            );
+        }
 
         Long restaurantId = TenantContext.getCurrentTenant();
         if (restaurantId == null) {
@@ -160,6 +172,12 @@ public class MenuImportService {
             log.warn("Error leyendo archivo de menú: {}", e.getMessage());
             throw new IllegalArgumentException(
                     "No se pudo leer el archivo. Verifica que sea una plantilla válida."
+            );
+        }
+
+        if (rows.size() > MAX_IMPORT_ROWS) {
+            throw new IllegalArgumentException(
+                    "El menú no puede superar " + MAX_IMPORT_ROWS + " filas."
             );
         }
 
@@ -219,8 +237,8 @@ public class MenuImportService {
                 Product product = Product.builder()
                         .restaurant(restaurant)
                         .category(category)
-                        .name(dish.name())
-                        .description(dish.description())
+                        .name(Sanitize.plainText(dish.name()))
+                        .description(Sanitize.plainText(dish.description()))
                         .price(dish.price())
                         .imageUrl(dish.imageUrl())
                         .isAvailable(dish.available())

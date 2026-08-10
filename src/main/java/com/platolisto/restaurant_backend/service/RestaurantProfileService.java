@@ -10,6 +10,7 @@ import com.platolisto.restaurant_backend.plan.PlanLimits;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import com.platolisto.restaurant_backend.storage.ObjectStorageService;
 import com.platolisto.restaurant_backend.util.SafeHttpUrl;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -54,10 +55,10 @@ public class RestaurantProfileService {
         Restaurant restaurant = requireCurrentRestaurant();
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            restaurant.setName(request.getName().trim());
+            restaurant.setName(Sanitize.plainText(request.getName()).trim());
         }
         if (request.getDescription() != null) {
-            restaurant.setDescription(blankToNull(request.getDescription()));
+            restaurant.setDescription(blankToNull(Sanitize.plainText(request.getDescription())));
         }
         if (request.getPrimaryColor() != null) {
             restaurant.setPrimaryColor(normalizeColor(request.getPrimaryColor(), "primaryColor"));
@@ -66,16 +67,16 @@ public class RestaurantProfileService {
             restaurant.setSecondaryColor(normalizeColor(request.getSecondaryColor(), "secondaryColor"));
         }
         if (request.getAddress() != null) {
-            restaurant.setAddress(blankToNull(request.getAddress()));
+            restaurant.setAddress(blankToNull(Sanitize.plainText(request.getAddress())));
         }
         if (request.getGoogleMapsUrl() != null) {
             restaurant.setGoogleMapsUrl(SafeHttpUrl.requireGoogleMapsUrl(request.getGoogleMapsUrl()));
         }
         if (request.getWhatsapp() != null) {
-            restaurant.setWhatsapp(blankToNull(request.getWhatsapp()));
+            restaurant.setWhatsapp(blankToNull(Sanitize.plainText(request.getWhatsapp())));
         }
         if (request.getBusinessHours() != null) {
-            restaurant.setBusinessHours(blankToNull(request.getBusinessHours()));
+            restaurant.setBusinessHours(blankToNull(Sanitize.plainText(request.getBusinessHours())));
         }
         if (request.getHasDelivery() != null) {
             restaurant.setHasDelivery(request.getHasDelivery());

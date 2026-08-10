@@ -93,6 +93,50 @@ class MenuImportServiceTest {
                 .hasMessage(PlanLimits.BASIC_PRODUCT_LIMIT_UPGRADE_MESSAGE);
     }
 
+    @Test
+    void rejectsOversizedFile() {
+        byte[] oversized = new byte[2 * 1024 * 1024 + 1];
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "menu.csv",
+                "text/csv",
+                oversized
+        );
+        assertThatThrownBy(() -> menuImportService.importMenuFromExcel(file))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("2 MB");
+    }
+
+    @Test
+    void rejectsTooManyRows() {
+        Restaurant restaurant = Restaurant.builder()
+                .id(7L)
+                .name("Demo")
+                .subdomain("demo")
+                .plan(SubscriptionPlan.PRO)
+                .paymentStatus(PaymentStatus.ACTIVE)
+                .build();
+        when(restaurantRepository.findById(7L)).thenReturn(Optional.of(restaurant));
+
+        StringBuilder csv = new StringBuilder(
+                "Categoria,Nombre_Platillo,Descripcion,Precio,Disponible,URL_Imagen\n"
+        );
+        for (int i = 0; i < 501; i++) {
+            csv.append("Entradas,Platillo ").append(i).append(",,10,TRUE,\n");
+        }
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "menu.csv",
+                "text/csv",
+                csv.toString().getBytes(StandardCharsets.UTF_8)
+        );
+
+        assertThatThrownBy(() -> menuImportService.importMenuFromExcel(file))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("500 filas");
+    }
+
     private static MockMultipartFile csvFile(String content) {
         return new MockMultipartFile(
                 "file",

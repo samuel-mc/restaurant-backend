@@ -34,6 +34,10 @@ public class SuperAdminCouponCreateRequest {
     private Integer maxRedemptions;
 
     /** ISO-8601 opcional (ej. 2026-12-31T23:59:59Z). */
+    @Pattern(
+            regexp = "^$|^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$",
+            message = "La fecha de expiración debe ser ISO-8601 (ej. 2026-12-31T23:59:59Z)"
+    )
     private String expiresAt;
 
     /** Días de entitlement al canjear. Null = no fija período en el tenant. */

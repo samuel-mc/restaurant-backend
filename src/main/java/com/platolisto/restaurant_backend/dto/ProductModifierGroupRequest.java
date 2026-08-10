@@ -1,6 +1,7 @@
 package com.platolisto.restaurant_backend.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -33,6 +34,7 @@ public class ProductModifierGroupRequest {
     private int maxSelect = 1;
 
     @Builder.Default
+    @Max(10000)
     private int displayOrder = 0;
 
     @NotEmpty(message = "Cada grupo necesita al menos una opción")

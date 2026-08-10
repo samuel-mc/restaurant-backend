@@ -66,6 +66,7 @@ public class LocalObjectStorageService implements ObjectStorageService {
                     "Formato de imagen no soportado. Usa JPG, PNG, WEBP o GIF."
             );
         }
+        ImageMagicBytes.assertWithinLimits(header, file.getSize());
 
         String safeName = ImageMagicBytes.sanitizeFilename(file.getOriginalFilename(), detected.extension());
         String relativeKey = "tenants/%s/%s/%s-%s".formatted(
@@ -96,7 +97,7 @@ public class LocalObjectStorageService implements ObjectStorageService {
 
     private static byte[] readHeader(MultipartFile file) {
         try (InputStream in = file.getInputStream()) {
-            byte[] header = in.readNBytes(16);
+            byte[] header = in.readNBytes(ImageMagicBytes.HEADER_BYTES);
             if (header.length == 0) {
                 throw new IllegalArgumentException("El archivo de imagen está vacío.");
             }

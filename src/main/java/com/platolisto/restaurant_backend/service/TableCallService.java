@@ -6,6 +6,7 @@ import com.platolisto.restaurant_backend.entity.Restaurant;
 import com.platolisto.restaurant_backend.entity.TableCallType;
 import com.platolisto.restaurant_backend.multitenancy.TenantContext;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -61,7 +62,7 @@ public class TableCallService {
             }
         }
 
-        String note = blankToNull(request.getNote());
+        String note = blankToNull(Sanitize.plainText(request.getNote()));
 
         TableCallResponse response = TableCallResponse.builder()
                 .eventType(TableCallResponse.EVENT_TYPE)

@@ -1,6 +1,7 @@
 package com.platolisto.restaurant_backend.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -31,5 +32,6 @@ public class ProductModifierOptionRequest {
     private boolean available = true;
 
     @Builder.Default
+    @Max(10000)
     private int displayOrder = 0;
 }

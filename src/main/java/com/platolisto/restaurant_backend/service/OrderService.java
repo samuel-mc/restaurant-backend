@@ -30,6 +30,7 @@ import com.platolisto.restaurant_backend.repository.ProductRepository;
 import com.platolisto.restaurant_backend.repository.RestaurantRepository;
 import com.platolisto.restaurant_backend.security.OrderStatusAuthorization;
 import com.platolisto.restaurant_backend.security.StaffUserDetails;
+import com.platolisto.restaurant_backend.util.Sanitize;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -324,11 +325,11 @@ public class OrderService {
     ) {
         Order.OrderBuilder builder = Order.builder()
                 .restaurant(restaurant)
-                .customerName(request.getCustomerName())
-                .customerPhone(request.getCustomerPhone())
+                .customerName(Sanitize.plainText(request.getCustomerName()))
+                .customerPhone(Sanitize.plainText(request.getCustomerPhone()))
                 .orderType(request.getOrderType())
                 .tableNumber(canonicalizeTable(request.getTableNumber()))
-                .deliveryAddress(request.getDeliveryAddress())
+                .deliveryAddress(Sanitize.plainText(request.getDeliveryAddress()))
                 .status(OrderStatus.PENDING)
                 .totalAmount(BigDecimal.ZERO)
                 .details(new ArrayList<>());
@@ -500,7 +501,7 @@ public class OrderService {
                     .product(product)
                     .quantity(detailRequest.getQuantity())
                     .unitPrice(unitPrice)
-                    .notes(detailRequest.getNotes())
+                    .notes(Sanitize.plainText(detailRequest.getNotes()))
                     .batchNumber(batchNumber)
                     .status(OrderItemStatus.PENDING)
                     .build();
