@@ -34,7 +34,7 @@ public class RestaurantProfileRequest {
     private String googleMapsUrl;
 
     @Size(max = 30)
-    @Pattern(regexp = "^[+0-9\\-\\s]{7,30}$", message = "El WhatsApp no es válido")
+    @Pattern(regexp = "^$|^[+0-9\\-\\s]{7,30}$", message = "El WhatsApp no es válido")
     private String whatsapp;
 
     @Size(max = 255)
