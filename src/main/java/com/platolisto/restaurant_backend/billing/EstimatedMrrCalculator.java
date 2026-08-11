@@ -27,7 +27,7 @@ public class EstimatedMrrCalculator {
     private final long proListPriceMxn;
 
     public EstimatedMrrCalculator(
-            @Value("${application.billing.pro-list-price-mxn:1000}") long proListPriceMxn
+            @Value("${application.billing.pro-list-price-mxn:1299}") long proListPriceMxn
     ) {
         this.proListPriceMxn = proListPriceMxn;
     }

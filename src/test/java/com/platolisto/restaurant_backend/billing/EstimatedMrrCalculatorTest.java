@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class EstimatedMrrCalculatorTest {
 
-    private final EstimatedMrrCalculator calculator = new EstimatedMrrCalculator(1000L);
+    private final EstimatedMrrCalculator calculator = new EstimatedMrrCalculator(1299L);
 
     @Test
     void zeroWhenNoProActive() {
@@ -24,12 +24,12 @@ class EstimatedMrrCalculatorTest {
 
         assertThat(mrr.amount()).isZero();
         assertThat(mrr.proActiveCount()).isZero();
-        assertThat(mrr.unitPriceMxn()).isEqualTo(1000L);
+        assertThat(mrr.unitPriceMxn()).isEqualTo(1299L);
     }
 
     @Test
     void multipliesProActiveByConfiguredListPrice() {
-        EstimatedMrrCalculator custom = new EstimatedMrrCalculator(1000L);
+        EstimatedMrrCalculator custom = new EstimatedMrrCalculator(1299L);
         List<Restaurant> restaurants = List.of(
                 restaurant("a", SubscriptionPlan.PRO, true, PaymentStatus.ACTIVE),
                 restaurant("b", SubscriptionPlan.PRO, true, PaymentStatus.ACTIVE),
@@ -39,8 +39,8 @@ class EstimatedMrrCalculatorTest {
         EstimatedMrrCalculator.EstimatedMrr mrr = custom.estimate(restaurants);
 
         assertThat(mrr.proActiveCount()).isEqualTo(3L);
-        assertThat(mrr.amount()).isEqualTo(3000L);
-        assertThat(mrr.unitPriceMxn()).isEqualTo(1000L);
+        assertThat(mrr.amount()).isEqualTo(3897L);
+        assertThat(mrr.unitPriceMxn()).isEqualTo(1299L);
     }
 
     @Test
@@ -54,7 +54,7 @@ class EstimatedMrrCalculatorTest {
         EstimatedMrrCalculator.EstimatedMrr mrr = calculator.estimate(restaurants);
 
         assertThat(mrr.proActiveCount()).isEqualTo(1L);
-        assertThat(mrr.amount()).isEqualTo(1000L);
+        assertThat(mrr.amount()).isEqualTo(1299L);
     }
 
     @Test
@@ -66,7 +66,7 @@ class EstimatedMrrCalculatorTest {
         EstimatedMrrCalculator.EstimatedMrr mrr = calculator.estimate(restaurants);
 
         assertThat(mrr.proActiveCount()).isEqualTo(1L);
-        assertThat(mrr.amount()).isEqualTo(1000L);
+        assertThat(mrr.amount()).isEqualTo(1299L);
     }
 
     @Test
