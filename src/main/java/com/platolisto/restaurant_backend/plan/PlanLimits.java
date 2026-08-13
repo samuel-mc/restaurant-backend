@@ -20,6 +20,10 @@ public final class PlanLimits {
             "El Plan Básico permite hasta " + BASIC_MAX_PRODUCTS
                     + " platillos. Actualiza al Plan Pro para menú ilimitado.";
 
+    public static final String KITCHEN_PRO_REQUIRED_MESSAGE =
+            "El monitor de cocina está disponible solo con suscripción Pro vigente. "
+                    + "Actualiza tu plan o canjea un cupón en Ajustes.";
+
     private static final Comparator<Product> PUBLIC_CATALOG_ORDER =
             Comparator.comparing((Product p) -> p.getCategory().getDisplayOrder())
                     .thenComparing(Product::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder()))
@@ -102,6 +106,17 @@ public final class PlanLimits {
      */
     public static boolean isPeriodExpired(OffsetDateTime currentPeriodEnd) {
         return currentPeriodEnd != null && !currentPeriodEnd.isAfter(OffsetDateTime.now());
+    }
+
+    /**
+     * Monitor de cocina (KDS): mismo entitlement que pedidos en vivo.
+     */
+    public static boolean canUseKitchenMonitor(
+            SubscriptionPlan plan,
+            PaymentStatus paymentStatus,
+            OffsetDateTime currentPeriodEnd
+    ) {
+        return isProEntitled(plan, paymentStatus, currentPeriodEnd);
     }
 
     /**

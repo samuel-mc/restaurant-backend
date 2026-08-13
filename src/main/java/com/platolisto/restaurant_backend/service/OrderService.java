@@ -889,6 +889,19 @@ public class OrderService {
         return isPickupDeliveryAllowed(restaurant);
     }
 
+    /** KDS: solo Plan Pro vigente. */
+    public void assertKitchenMonitorAllowed() {
+        Long restaurantId = TenantContext.getCurrentTenant();
+        if (restaurantId == null) {
+            throw new IllegalStateException("No se pudo identificar el restaurante en el contexto actual.");
+        }
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new IllegalArgumentException("El restaurante asociado no existe."));
+        if (!isDigitalOrderingAllowed(restaurant)) {
+            throw new IllegalArgumentException(PlanLimits.KITCHEN_PRO_REQUIRED_MESSAGE);
+        }
+    }
+
     /** A domicilio exige nombre, teléfono y dirección (además del @NotBlank de customerName). */
     private static void validateDeliveryContact(OrderRequest request) {
         if (request.getOrderType() != OrderType.DELIVERY) {
