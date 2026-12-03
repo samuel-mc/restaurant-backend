@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Java 21 + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # Base temporal solo para esta ejecución; se destruye al terminar.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: platolisto
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores SOLO de prueba (no son secretos de ningún entorno real).
+    # El perfil local que usan los tests exige JWT_SECRET y activa el bootstrap
+    # del superadmin, que requiere una contraseña.
+    env:
+      JWT_SECRET: AURb/z6vKSd0kHvQY/EnUgUEOaU1oZW5CiuuroWPdDwKyBBYWF4H2OkYR0hYXUhp
+      SUPERADMIN_BOOTSTRAP_PASSWORD: ci-only-bootstrap-password
+      CLOUDFLARE_R2_ENABLED: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Tests
+        run: ./mvnw -B -ntp test
+
+      - name: Reportes de tests (si fallan)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7
