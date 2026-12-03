@@ -88,6 +88,9 @@ class AdminOrderIntegrationTest {
                 .name("Burgers")
                 .subdomain("burgers")
                 .isActive(true)
+                // Los pedidos del menú digital exigen Plan Pro vigente.
+                .plan(SubscriptionPlan.PRO)
+                .paymentStatus(PaymentStatus.ACTIVE)
                 .orderingEnabled(true)
                 .build());
 
