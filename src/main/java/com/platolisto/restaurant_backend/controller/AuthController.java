@@ -53,7 +53,7 @@ public class AuthController {
 
     /**
      * Invalida el JWT actual (jti en denylist). Requiere Bearer válido.
-     * Sin Redis: la denylist vive en memoria de esta instancia.
+     * La revocación se persiste en Postgres y sobrevive reinicios (ver JwtDenylistService).
      */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest httpRequest) {
