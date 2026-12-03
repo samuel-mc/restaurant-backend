@@ -39,6 +39,6 @@ ENV JAVA_OPTS="-Xms256m -Xmx448m -XX:+UseG1GC -XX:+UseStringDeduplication"
 
 # Comprobación de Salud (Health Check) mediante Actuator
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:8080/actuator/health || exit 1
+  CMD curl -fsS "http://localhost:${PORT:-8080}/actuator/health" || exit 1
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
