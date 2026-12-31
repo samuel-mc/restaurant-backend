@@ -19,19 +19,20 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/v1/admin/restaurants/profile")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
 public class RestaurantProfileController {
 
     private final RestaurantProfileService restaurantProfileService;
     private final Validator validator;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('COCINA', 'ADMIN', 'OWNER')")
     public ResponseEntity<RestaurantProfileResponse> getProfile() {
         return ResponseEntity.ok(restaurantProfileService.getProfile());
     }
 
     /** Actualización JSON (sin archivos). */
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
     public ResponseEntity<RestaurantProfileResponse> updateProfileJson(
             @Valid @RequestBody RestaurantProfileRequest request
     ) {
@@ -43,6 +44,7 @@ public class RestaurantProfileController {
      * {@code multipart/*} tolera {@code charset} del BFF (undici).
      */
     @PutMapping(consumes = "multipart/*")
+    @PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
     public ResponseEntity<RestaurantProfileResponse> updateProfileMultipart(
             @RequestParam(value = "name", required = false) String name,
             @RequestParam(value = "description", required = false) String description,

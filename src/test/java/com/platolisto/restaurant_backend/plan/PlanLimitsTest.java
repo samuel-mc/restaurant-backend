@@ -25,6 +25,11 @@ class PlanLimitsTest {
                 SubscriptionPlan.BASIC, PaymentStatus.ACTIVE, null)).isFalse();
         assertThat(PlanLimits.canUseProServiceModules(
                 SubscriptionPlan.BASIC, PaymentStatus.PENDING_PAYMENT, null)).isFalse();
+        assertThat(PlanLimits.canUseKitchenMonitor(
+                SubscriptionPlan.PRO, PaymentStatus.ACTIVE, null)).isTrue();
+        assertThat(PlanLimits.canUseKitchenMonitor(
+                SubscriptionPlan.BASIC, PaymentStatus.ACTIVE, null)).isFalse();
+        assertThat(PlanLimits.KITCHEN_PRO_REQUIRED_MESSAGE).contains("Pro");
     }
 
     @Test

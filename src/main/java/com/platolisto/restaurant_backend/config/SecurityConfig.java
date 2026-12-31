@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -77,6 +78,10 @@ public class SecurityConfig {
                 // Ticket STOMP: cualquier rol de piso/cocina autenticado
                 .requestMatchers("/api/v1/admin/ws-ticket")
                     .hasAnyRole("MESERO", "COCINA", "ADMIN", "OWNER")
+
+                // Perfil (lectura): cocina necesita plan para el aviso Pro del KDS
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/restaurants/profile")
+                    .hasAnyRole("COCINA", "ADMIN", "OWNER")
 
                 // Equipo, facturación, menú, settings, analytics — solo administración
                 .requestMatchers(

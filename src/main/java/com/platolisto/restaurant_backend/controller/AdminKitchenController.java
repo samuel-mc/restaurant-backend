@@ -28,6 +28,7 @@ public class AdminKitchenController {
 
     @GetMapping("/orders/active")
     public ResponseEntity<List<OrderResponse>> getActiveOrders() {
+        orderService.assertKitchenMonitorAllowed();
         return ResponseEntity.ok(orderService.getActiveOrders());
     }
 
@@ -36,6 +37,7 @@ public class AdminKitchenController {
             @PathVariable UUID uuid,
             @Valid @RequestBody OrderStatusRequest request
     ) {
+        orderService.assertKitchenMonitorAllowed();
         return ResponseEntity.ok(orderService.updateOrderStatus(uuid, request.getStatus()));
     }
 
@@ -45,6 +47,7 @@ public class AdminKitchenController {
             @PathVariable Long detailId,
             @Valid @RequestBody OrderItemStatusRequest request
     ) {
+        orderService.assertKitchenMonitorAllowed();
         return ResponseEntity.ok(
                 orderService.updateOrderItemStatus(uuid, detailId, request.getStatus())
         );
